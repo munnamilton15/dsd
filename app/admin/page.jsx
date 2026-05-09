@@ -1,0 +1,7 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import MapView from '@/components/MapView';
+export default function AdminPage(){ const [stats,setStats]=useState({}); const [alerts,setAlerts]=useState([]); useEffect(()=>{fetch('/api/admin/stats').then(r=>r.json()).then(setStats); fetch('/api/alerts?status=active').then(r=>r.json()).then(d=>setAlerts(d.alerts||[]));},[]); const cards=[['Total users',stats.totalUsers],['Active alerts',stats.activeAlerts],['Volunteers online',stats.volunteersOnline],['Avg response',`${stats.avgResponseMinutes||0} min`]]; return <main className="mx-auto max-w-7xl px-4 py-6 space-y-5"><div className="grid gap-4 sm:grid-cols-4">{cards.map(([k,v])=><Card key={k}><CardContent><p className="text-sm text-zinc-400">{k}</p><p className="mt-2 text-3xl font-bold">{v ?? '—'}</p></CardContent></Card>)}</div><div className="flex flex-wrap gap-2"><Button asChild variant="secondary"><Link href="/admin/users">Users</Link></Button><Button asChild variant="secondary"><Link href="/admin/volunteers">Volunteers</Link></Button><Button asChild variant="secondary"><Link href="/admin/alerts">Incidents</Link></Button><Button asChild variant="secondary"><Link href="/admin/safezones">Safe zones</Link></Button></div><Card><CardHeader><CardTitle>Live active alerts map</CardTitle></CardHeader><CardContent><MapView alerts={alerts} height="h-[520px]" /></CardContent></Card></main> }

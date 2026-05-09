@@ -1,0 +1,15 @@
+@import 'leaflet/dist/leaflet.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+html { scroll-behavior: smooth; }
+body { @apply min-h-screen bg-slate-950 text-zinc-100 font-body antialiased; }
+
+.leaflet-container { width: 100%; min-height: 320px; border-radius: 1rem; background: #0f172a; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #18181b; color: #f4f4f5; }
+
+.sos-glow { box-shadow: 0 0 40px rgba(239,68,68,.75), 0 0 90px rgba(239,68,68,.35); }
+.focus-ring { @apply focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2 focus:ring-offset-slate-950; }
