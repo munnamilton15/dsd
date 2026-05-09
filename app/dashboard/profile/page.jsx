@@ -1,0 +1,17 @@
+'use client';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+
+export default function ProfilePage() {
+  const [user, setUser] = useState(null);
+  const [profilePhoto, setProfilePhoto] = useState('');
+  useEffect(() => { fetch('/api/profile').then(r => r.json()).then(d => setUser(d.user)); }, []);
+  async function save(e) { e.preventDefault(); const f = new FormData(e.currentTarget); const body = { name: f.get('name'), phone: f.get('phone'), ...(profilePhoto ? { profilePhoto } : {}), safetyProfile: { bloodGroup: f.get('bloodGroup'), medicalNotes: f.get('medicalNotes'), homeAddress: f.get('homeAddress') } }; const res = await fetch('/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (res.ok) { const d = await res.json(); setUser(d.user); toast.success('Profile updated'); } }
+  async function addContact(e) { e.preventDefault(); const body = Object.fromEntries(new FormData(e.currentTarget)); const res = await fetch('/api/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (res.ok) { const d = await res.json(); setUser(u => ({ ...u, emergencyContacts: d.contacts })); e.currentTarget.reset(); toast.success('Contact added'); } }
+  async function removeContact(id) { const res = await fetch(`/api/contacts/${id}`, { method: 'DELETE' }); if (res.ok) { const d = await res.json(); setUser(u => ({ ...u, emergencyContacts: d.contacts })); toast.success('Contact removed'); } }
+  return <main className="mx-auto grid max-w-6xl gap-5 px-4 py-6 lg:grid-cols-2"><Card><CardHeader><CardTitle>Safety profile</CardTitle></CardHeader><CardContent><form onSubmit={save} className="space-y-4"><Input name="name" defaultValue={user?.name || ''} placeholder="Name" /><Input name="phone" defaultValue={user?.phone || ''} placeholder="Phone" /><Input name="bloodGroup" defaultValue={user?.safetyProfile?.bloodGroup || ''} placeholder="Blood group" /><Input type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => setProfilePhoto(String(reader.result)); reader.readAsDataURL(file); }} /><Textarea name="medicalNotes" defaultValue={user?.safetyProfile?.medicalNotes || ''} placeholder="Medical notes" /><Textarea name="homeAddress" defaultValue={user?.safetyProfile?.homeAddress || ''} placeholder="Home address" /><Button>Save profile</Button></form></CardContent></Card><Card><CardHeader><CardTitle>Emergency contacts</CardTitle></CardHeader><CardContent><form onSubmit={addContact} className="mb-5 grid gap-3 sm:grid-cols-3"><Input name="name" placeholder="Name" required /><Input name="phone" placeholder="Phone" required /><Input name="relationship" placeholder="Relationship" required /><Button className="sm:col-span-3">Add contact</Button></form><div className="space-y-2">{user?.emergencyContacts?.map(c => <div key={c._id} className="flex justify-between rounded-xl bg-slate-950 p-3"><span>{c.name} · {c.phone}</span><Button variant="secondary" size="sm" onClick={() => removeContact(c._id)}>Remove</Button></div>)}</div></CardContent></Card></main>;
+}

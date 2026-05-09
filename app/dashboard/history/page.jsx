@@ -1,0 +1,4 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+export default function HistoryPage() { const [alerts, setAlerts] = useState([]); useEffect(() => { fetch('/api/alerts').then(r => r.json()).then(d => setAlerts(d.alerts || [])); }, []); return <main className="mx-auto max-w-5xl px-4 py-6"><Card><CardHeader><CardTitle>Alert history</CardTitle></CardHeader><CardContent><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-zinc-400"><tr><th className="p-3">Date</th><th>Status</th><th>Responder</th><th>Notes</th></tr></thead><tbody>{alerts.map(a => <tr key={a._id} className="border-t border-zinc-800"><td className="p-3">{new Date(a.triggeredAt).toLocaleString()}</td><td>{a.status}</td><td>{a.responderId?.name || 'Unassigned'}</td><td>{a.notes}</td></tr>)}</tbody></table></div></CardContent></Card></main>; }
